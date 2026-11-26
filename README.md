@@ -602,6 +602,6 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-**Made by Harsh Parmar | Marwadi University | PWP - Programming With Python**
+**Made by Harsh Parmar & Kakshil Adeshara | Marwadi University | PWP - Programming With Python**
 
 </div>
