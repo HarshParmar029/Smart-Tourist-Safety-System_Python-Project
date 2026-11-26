@@ -1,193 +1,1043 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tourist Digital ID Application | Neural Nexus</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <!-- Premium Styles -->
-  <link href="css/style.css" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071525">
+  <title>Tourist Safety Registration | PWP</title>
+  <link rel="stylesheet" href="/static/intl-tel-input/css/intlTelInput.min.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071525;
+      --card: rgba(15, 35, 54, .92);
+      --line: rgba(129, 211, 210, .2);
+      --text: #edf7f6;
+      --muted: #9ab2bc;
+      --teal: #50dfcb;
+      --amber: #ffc96b;
+      --red: #ff7581;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px 40px;
+      color: var(--text);
+      font: 16px/1.5 Inter, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 10%, rgba(37, 156, 149, .22), transparent 38%),
+        radial-gradient(ellipse at 90% 85%, rgba(42, 105, 137, .2), transparent 40%),
+        linear-gradient(rgba(92, 175, 177, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(92, 175, 177, .045) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, auto, 34px 34px, 34px 34px, auto;
+    }
+
+    a { color: var(--teal); }
+    button, input, select, textarea { font: inherit; }
+    button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    input[type="date"] {
+      color-scheme: dark;
+      min-height: 48px;
+      font-size: 16px;
+    }
+    .field-error {
+      min-height: 18px;
+      margin: 5px 0 0;
+      color: #ff9da5;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    .field-error.valid { color: var(--teal); }
+    .iti {
+      width: 100%;
+      --iti-country-selector-bg: #0b1c2b;
+      --iti-border-color: rgba(129, 211, 210, .2);
+      --iti-icon-color: #9ab2bc;
+    }
+    .iti .phone-input { width: 100%; padding-left: 92px; }
+    .iti__flag-container:hover .iti__selected-flag, .iti__selected-flag { border-radius: 10px 0 0 10px; }
+    .iti__country-list {
+      max-width: min(360px, calc(100vw - 48px));
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0b1c2b !important;
+      color: var(--text);
+    }
+    .iti__country-selector { background: #0b1c2b !important; color: var(--text); }
+    .iti__country.iti__highlight { background: rgba(80, 223, 203, .15); }
+    .iti__search-input {
+      width: 100%;
+      min-height: 42px;
+      border-color: var(--line);
+      background: #071525;
+      color: var(--text);
+    }
+    input[aria-invalid="true"] { border-color: var(--red); }
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+    .shell { width: min(940px, 100%); margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin: 0 0 26px; }
+    .brand { color: var(--text); font-weight: 750; letter-spacing: .02em; text-decoration: none; }
+    .back { color: var(--muted); text-decoration: none; }
+    .card {
+      overflow: hidden;
+      padding: clamp(22px, 4vw, 42px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: 0 22px 70px rgba(0, 0, 0, .28);
+      backdrop-filter: blur(18px);
+    }
+    .eyebrow { margin: 0 0 8px; color: var(--teal); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.12; }
+    .intro { max-width: 680px; margin: 12px 0 28px; color: var(--muted); }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 26px 0 32px; padding: 0; list-style: none; }
+    .steps li { position: relative; display: flex; align-items: center; gap: 9px; color: #76909a; font-size: .88rem; }
+    .step-number {
+      display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center;
+      border: 1px solid #536e79; border-radius: 50%; font-size: .8rem; font-weight: 700;
+    }
+    .steps li.active { color: var(--text); }
+    .steps li.active .step-number, .steps li.complete .step-number { border-color: var(--teal); background: rgba(80, 223, 203, .15); color: var(--teal); }
+    .steps li.complete { color: var(--teal); }
+    .steps li:not(:last-child)::after { content: ""; height: 1px; flex: 1; margin: 0 8px; background: var(--line); }
+    .panel[hidden] { display: none; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 20px; }
+    .field { min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    label { display: block; margin: 0 0 7px; color: #d7e8e7; font-size: .9rem; font-weight: 650; }
+    input, select, textarea {
+      width: 100%; min-height: 47px; padding: 11px 13px;
+      border: 1px solid rgba(151, 185, 195, .3); border-radius: 11px;
+      background: rgba(3, 15, 27, .7); color: var(--text);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #6f8993; }
+    .help { margin: 6px 0 0; color: var(--muted); font-size: .82rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 26px; }
+    .button {
+      min-height: 47px; padding: 11px 19px; border: 1px solid transparent; border-radius: 11px;
+      background: var(--teal); color: #06201f; cursor: pointer; font-weight: 800;
+    }
+    .button.secondary { border-color: var(--line); background: transparent; color: var(--text); }
+    .button:disabled { cursor: not-allowed; opacity: .55; }
+    .notice { margin: 20px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); }
+    .notice[hidden] { display: none; }
+    .notice.error { border-color: rgba(255, 117, 129, .5); color: #ffd8dc; }
+    .notice.success { border-color: rgba(80, 223, 203, .5); color: #c6fff5; }
+    .notice.warning { border-color: rgba(255, 201, 107, .5); color: #ffe2aa; }
+    .otp-panel { max-width: 620px; margin: 0 auto; text-align: center; }
+    .otp-panel h2 { margin: 0; font-size: 1.55rem; }
+    .otp-target { color: var(--muted); overflow-wrap: anywhere; }
+    .otp-inputs { display: flex; justify-content: center; gap: 9px; margin: 24px 0 12px; }
+    .otp-inputs input { width: min(56px, 12vw); height: 60px; padding: 0; text-align: center; font-size: 1.45rem; font-weight: 800; }
+    .otp-inputs.shake { animation: shake .28s linear; }
+    .demo-code { display: inline-block; margin: 9px 0; padding: 5px 9px; border: 1px dashed rgba(255, 201, 107, .55); border-radius: 7px; color: var(--amber); font-family: ui-monospace, monospace; }
+    .countdown { min-height: 24px; color: var(--muted); font-size: .88rem; }
+    .result-grid { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 24px; align-items: center; }
+    .result-card { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(3, 15, 27, .46); }
+    .result-card p { margin: 7px 0; color: var(--muted); overflow-wrap: anywhere; }
+    .result-card strong { color: var(--text); }
+    .result-card img { display: block; width: 150px; height: 150px; padding: 8px; border-radius: 12px; background: white; }
+    .rules { margin: 18px 0 0; padding-left: 22px; }
+    .rules li { margin: 11px 0; }
+    .rules strong { color: var(--teal); }
+    .badge { display: inline-block; padding: 4px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--teal); font-size: .8rem; }
+    footer { margin-top: 24px; color: #8ca4ad; font-size: .82rem; text-align: center; }
+    @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
+    @media (max-width: 640px) {
+      body { padding: 18px 12px 28px; }
+      .steps { gap: 2px; }
+      .steps li { flex-direction: column; gap: 5px; font-size: .68rem; text-align: center; }
+      .steps li:not(:last-child)::after { position: absolute; top: 15px; left: calc(50% + 21px); width: calc(100% - 34px); margin: 0; }
+      .grid { grid-template-columns: 1fr; gap: 14px; }
+      .field.wide { grid-column: auto; }
+      .result-grid { grid-template-columns: 1fr; }
+      .result-grid img { margin: 0 auto; }
+      .actions .button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 
 <body>
+  <div class="shell">
+    <nav class="topbar" aria-label="Main navigation">
+      <a class="brand" href="index.html">PWP · Tourist Safety</a>
+      <a class="back" href="index.html">Back to home</a>
+    </nav>
 
-  <!-- Navbar -->
-  <nav class="navbar navbar-glass fixed-top">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="index.html">⬅ Back to Home</a>
-    </div>
-  </nav>
+    <main class="card">
+      <p class="eyebrow">PWP — Programming With Python</p>
+      <h1>Get your Tourist Safety ID</h1>
+      <p class="intro">Enter your trip details, verify your phone and email, then download your signed-and-stamped demo rules report.</p>
 
-  <!-- Form Card -->
-  <div class="form-card">
-    <h2>Tourist Digital ID / QR Band Application</h2>
-    <p class="subtitle">Fill this form to generate your temporary Tourist ID for your trip.</p>
+      <ol class="steps" aria-label="Registration progress">
+        <li class="active" data-step-indicator="0"><span class="step-number">1</span><span>Details</span></li>
+        <li data-step-indicator="1"><span class="step-number">2</span><span>Verify phone</span></li>
+        <li data-step-indicator="2"><span class="step-number">3</span><span>Verify email</span></li>
+        <li data-step-indicator="3"><span class="step-number">4</span><span>Done</span></li>
+      </ol>
 
-    <form id="touristForm">
-      <!-- Personal Details -->
-      <div class="mb-3">
-        <label for="fullName">Full Name:</label>
-        <input type="text" id="fullName" name="fullName" required>
-      </div>
-      <div class="mb-3">
-        <label for="dob">Date of Birth:</label>
-        <input type="date" id="dob" name="dob" required>
-      </div>
-      <div class="mb-3">
-        <label for="nationality">Nationality:</label>
-        <input type="text" id="nationality" name="nationality" required>
-      </div>
-      <div class="mb-3">
-        <label for="idType">ID Proof Type (Passport / Aadhaar):</label>
-        <input type="text" id="idType" name="idType" required>
-      </div>
-      <div class="mb-3">
-        <label for="idNumber">ID Number:</label>
-        <input type="text" id="idNumber" name="idNumber" required>
-      </div>
-      <div class="mb-3">
-        <label for="arrivalDate">Arrival Date:</label>
-        <input type="date" id="arrivalDate" name="arrivalDate" required>
-      </div>
-      <div class="mb-3">
-        <label for="departureDate">Departure Date:</label>
-        <input type="date" id="departureDate" name="departureDate" required>
-      </div>
-      <div class="mb-3">
-        <label for="itinerary">Trip Itinerary (Cities / Places):</label>
-        <textarea id="itinerary" name="itinerary" rows="3" required></textarea>
-      </div>
-      <div class="mb-3">
-        <label for="accommodation">Accommodation Details (Hotel / Homestay):</label>
-        <input type="text" id="accommodation" name="accommodation" required>
-      </div>
-      <div class="mb-3">
-        <label for="emergencyName">Emergency Contact Name:</label>
-        <input type="text" id="emergencyName" name="emergencyName" required>
-      </div>
-      <div class="mb-3">
-        <label for="emergencyPhone">Emergency Contact Number:</label>
-        <input type="tel" id="emergencyPhone" name="emergencyPhone" required>
-      </div>
-      <div class="mb-3">
-        <label for="relationship">Relationship:</label>
-        <input type="text" id="relationship" name="relationship">
-      </div>
-      <div class="mb-3">
-        <label for="tracking">Allow Real-Time Location Tracking:</label>
-        <select id="tracking" name="tracking">
-          <option value="yes">Yes</option>
-          <option value="no" selected>No</option>
-        </select>
-      </div>
-      <div class="mb-3">
-        <label for="language">Preferred Language:</label>
-        <select id="language" name="language">
-          <option value="english" selected>English</option>
-          <option value="hindi">हिन्दी</option>
-          <option value="bengali">বাংলা</option>
-          <option value="tamil">தமிழ்</option>
-          <option value="telugu">తెలుగు</option>
-          <option value="marathi">मराठी</option>
-          <option value="gujarati">ગુજરાતી</option>
-          <option value="kannada">ಕನ್ನಡ</option>
-          <option value="malayalam">മലയാളം</option>
-          <option value="oriya">ଓଡ଼ିଆ</option>
-          <option value="punjabi">ਪੰਜਾਬੀ</option>
-        </select>
-      </div>
-      <button type="submit">Submit Application</button>
-    </form>
+      <section id="detailsPanel" class="panel" aria-labelledby="detailsTitle">
+        <h2 id="detailsTitle">Your details and trip</h2>
+        <p class="help">Both phone and email must be verified before an ID can be issued.</p>
+        <form id="detailsForm">
+          <div class="grid">
+            <div class="field">
+              <label for="fullName">Full name</label>
+              <input id="fullName" name="name" autocomplete="name" minlength="2" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="dob">Date of birth</label>
+              <input id="dob" name="dob" type="date" required>
+              <p id="dobError" class="field-error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="phone">Mobile number</label>
+              <input id="phone" name="phone" class="phone-input" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" required>
+              <input id="countryIso" name="country_iso" type="hidden" value="IN">
+              <p id="phoneError" class="field-error" role="alert"></p>
+            </div>
+            <div class="field wide">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" autocomplete="email" maxlength="150" required>
+            </div>
+            <div class="field">
+              <label for="nationality">Nationality</label>
+              <input id="nationality" name="nationality" value="India" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="idType">Government ID type</label>
+              <select id="idType" name="id_type" required>
+                <option value="aadhaar">Aadhaar</option>
+                <option value="passport">Passport</option>
+                <option value="driving_licence">Driving licence</option>
+                <option value="voter_id">Voter ID</option>
+              </select>
+            </div>
+            <div class="field wide">
+              <label for="idNumber">Government ID number</label>
+              <input id="idNumber" name="id_number" autocomplete="off" maxlength="30" required>
+              <p class="help">ID numbers are validated on the server and only masked/hash values are stored.</p>
+            </div>
+            <div class="field">
+              <label for="arrivalDate">Arrival date</label>
+              <input id="arrivalDate" name="trip_start" type="date" required>
+              <p id="arrivalDateError" class="field-error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="departureDate">Departure date</label>
+              <input id="departureDate" name="trip_end" type="date" required>
+              <p id="departureDateError" class="field-error" role="alert"></p>
+            </div>
+            <div class="field wide">
+              <label for="itinerary">Trip itinerary</label>
+              <textarea id="itinerary" name="itinerary" maxlength="2000" placeholder="Cities, places, or planned route"></textarea>
+            </div>
+            <div class="field wide">
+              <label for="accommodation">Accommodation</label>
+              <input id="accommodation" name="accommodation" maxlength="250">
+            </div>
+            <div class="field">
+              <label for="emergencyName">Emergency contact name</label>
+              <input id="emergencyName" name="emergency_contact_name" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="emergencyPhone">Emergency contact number</label>
+              <input id="emergencyPhone" name="emergency_contact_phone" class="phone-input" type="tel" inputmode="numeric" autocomplete="tel-national" required>
+              <input id="emergencyCountryIso" name="emergency_country_iso" type="hidden" value="IN">
+              <p id="emergencyPhoneError" class="field-error" role="alert"></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="startButton" class="button" type="submit">Continue to verification</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="phonePanel" class="panel otp-panel" hidden aria-labelledby="phoneTitle">
+        <h2 id="phoneTitle">Verify your phone</h2>
+        <p class="otp-target">Code sent to <strong id="phoneTarget"></strong></p>
+        <div id="phoneOtp" class="otp-inputs" role="group" aria-label="Six-digit phone verification code"></div>
+        <div id="phoneDemo" class="help" aria-live="polite"></div>
+        <p id="phoneCountdown" class="countdown" aria-live="polite"></p>
+        <div class="actions" style="justify-content:center">
+          <button id="verifyPhoneButton" class="button" type="button">Verify phone</button>
+          <button id="resendPhoneButton" class="button secondary" type="button" disabled>Resend code</button>
+        </div>
+      </section>
+
+      <section id="emailPanel" class="panel otp-panel" hidden aria-labelledby="emailTitle">
+        <h2 id="emailTitle">Verify your email</h2>
+        <p class="otp-target">Code sent to <strong id="emailTarget"></strong></p>
+        <div id="emailOtp" class="otp-inputs" role="group" aria-label="Six-digit email verification code"></div>
+        <div id="emailDemo" class="help" aria-live="polite"></div>
+        <p id="emailCountdown" class="countdown" aria-live="polite"></p>
+        <div class="actions" style="justify-content:center">
+          <button id="verifyEmailButton" class="button" type="button">Verify email and issue ID</button>
+          <button id="resendEmailButton" class="button secondary" type="button" disabled>Resend code</button>
+        </div>
+      </section>
+
+      <section id="donePanel" class="panel" hidden aria-labelledby="doneTitle">
+        <p class="eyebrow">Registration complete</p>
+        <h2 id="doneTitle">Your Tourist Safety ID is ready</h2>
+        <div class="result-card result-grid">
+          <div>
+            <p><strong>Name:</strong> <span id="resultName"></span></p>
+            <p><strong>Digital ID:</strong> <span id="resultId"></span></p>
+            <p><strong>Trip validity:</strong> <span id="resultValidity"></span></p>
+            <p><strong>ID mode:</strong> <span id="resultMode" class="badge"></span></p>
+            <p><strong>Verified:</strong> Phone and email</p>
+          </div>
+          <img id="resultQr" alt="Tourist Digital ID verification QR code">
+        </div>
+        <div class="result-card">
+          <p><strong>Application of Rules and Regulations</strong></p>
+          <p id="reportReference"></p>
+          <p id="reportMode" class="help"></p>
+          <ol id="rulesList" class="rules"></ol>
+        </div>
+        <div class="actions">
+          <button id="downloadPdfButton" class="button" type="button">Download signed &amp; stamped PDF</button>
+          <a class="button secondary" href="index.html">Return home</a>
+        </div>
+      </section>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    </main>
+
+    <footer class="pwp-footer">PWP — Programming With Python • Built by Harsh Parmar, ICT Semester 3, Marwadi University</footer>
   </div>
 
-  <!-- Tourist ID Preview -->
-
-  <div id="idCard">
-    <h3>Tourist Digital ID</h3>
-    <p><strong>Name:</strong> <span id="previewName"></span></p>
-    <p><strong>Nationality:</strong> <span id="previewNationality"></span></p>
-    <p><strong>Trip:</strong> <span id="previewTrip"></span></p>
-    <p><strong>Emergency Contact:</strong> <span id="previewEmergency"></span></p>
-    <p><strong>Validity:</strong> <span id="previewValidity"></span></p>
-    <p><strong>Txn:</strong> <span id="previewTxn"></span></p>
-    <p><strong>Safety Score:</strong> <span id="previewScore"></span></p>
-    <img id="previewQR" src="" alt="QR Code">
-  </div>
-
+  <script src="/static/intl-tel-input/js/intlTelInputWithUtils.min.js"></script>
   <script>
-    const API_BASE = window.location.origin;
+    const apiBase = window.location.origin;
+    const state = { step: 0, sessionId: "", phone: "", email: "", tourist: null, token: "", sentAt: {} };
+    const panels = ["detailsPanel", "phonePanel", "emailPanel", "donePanel"];
+    const notice = document.getElementById("notice");
+    const form = document.getElementById("detailsForm");
+    const phoneInput = document.getElementById("phone");
+    const emergencyPhoneInput = document.getElementById("emergencyPhone");
+    const countryIsoInput = document.getElementById("countryIso");
+    const emergencyCountryIsoInput = document.getElementById("emergencyCountryIso");
+    const phoneError = document.getElementById("phoneError");
+    const emergencyPhoneError = document.getElementById("emergencyPhoneError");
+    const phoneInstances = [
+      window.intlTelInput(phoneInput, {
+        initialCountry: "in",
+        separateDialCode: true,
+        countrySearch: true,
+        strictMode: true,
+        showFlags: true
+      }),
+      window.intlTelInput(emergencyPhoneInput, {
+        initialCountry: "in",
+        separateDialCode: true,
+        countrySearch: true,
+        strictMode: true,
+        showFlags: true
+      })
+    ];
+    const phoneFieldState = [
+      { input: phoneInput, instance: phoneInstances[0], country: countryIsoInput, error: phoneError, touched: false, overflow: false },
+      { input: emergencyPhoneInput, instance: phoneInstances[1], country: emergencyCountryIsoInput, error: emergencyPhoneError, touched: false, overflow: false }
+    ];
+    const labels = {
+      400: "The code or request could not be accepted. Check the details and try again.",
+      401: "Your session is no longer valid. Please start registration again.",
+      403: "Verify both your phone and email before issuing an ID.",
+      409: "These details already have an active Tourist ID. Check the phone, email and ID number.",
+      422: "Some information is invalid. Review the highlighted details and try again.",
+      429: "Too many attempts or requests. Please wait before trying again.",
+      500: "The server could not complete this request. Please try again shortly."
+    };
 
-    // Form Submission Handler — calls the real backend, no fake txn hashes,
-    // no localStorage. The ID returned is a genuine server-issued,
-    // JWT-signed, time-bound identity — see /api/register in the backend.
-    document.getElementById("touristForm").addEventListener("submit", async function (event) {
-      event.preventDefault();
+    function showNotice(message, type = "") {
+      notice.textContent = message;
+      notice.className = `notice ${type}`.trim();
+      notice.hidden = false;
+    }
 
-      const name = document.getElementById("fullName").value.trim();
-      const nationality = document.getElementById("nationality").value.trim();
-      const itinerary = document.getElementById("itinerary").value.trim();
-      const emergencyName = document.getElementById("emergencyName").value.trim();
-      const emergencyPhone = document.getElementById("emergencyPhone").value.trim();
-      const arrival = document.getElementById("arrivalDate").value;
-      const departure = document.getElementById("departureDate").value;
+    function clearNotice() {
+      notice.hidden = true;
+      notice.textContent = "";
+      notice.className = "notice";
+    }
 
-      const submitBtn = event.target.querySelector('button[type="submit"]');
-      submitBtn.disabled = true;
-      submitBtn.innerText = 'Issuing ID...';
+    function detailMessage(detail) {
+      if (typeof detail === "string") return detail;
+      if (Array.isArray(detail)) return detail.map(item => item.msg || "Invalid field").join(" ");
+      return "";
+    }
 
+    async function api(path, options = {}) {
+      const response = await fetch(`${apiBase}${path}`, options);
+      if (response.ok) return response;
+      let payload = {};
+      try { payload = await response.json(); } catch (_) { /* Non-JSON server error. */ }
+      const serverMessage = detailMessage(payload.detail);
+      const friendly = labels[response.status] || "Something went wrong. Please try again.";
+      throw new Error(serverMessage ? `${friendly} ${serverMessage}` : friendly);
+    }
+
+    function setStep(step) {
+      state.step = step;
+      panels.forEach((id, index) => {
+        document.getElementById(id).hidden = index !== step;
+        const indicator = document.querySelector(`[data-step-indicator="${index}"]`);
+        indicator.classList.toggle("active", index === step);
+        indicator.classList.toggle("complete", index < step);
+        const number = indicator.querySelector(".step-number");
+        number.textContent = index < step ? "✓" : String(index + 1);
+      });
+      clearNotice();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function formValues() {
+      return Object.fromEntries(new FormData(form).entries());
+    }
+
+    function phoneValidationMessage(entry) {
+      const digits = entry.input.value.replace(/\D/g, "");
+      const selectedCountry = entry.instance.getSelectedCountry();
+      if (entry.overflow) {
+        return `Enter no more than ${entry.input.maxLength} digits for ${selectedCountry.name}.`;
+      }
+      if (!digits) return "Enter a phone number.";
+      if (selectedCountry.iso2 === "in" && !/^[6-9]\d{9}$/.test(digits)) {
+        return "Enter a valid 10-digit Indian mobile number starting with 6-9.";
+      }
+      if (!entry.instance.isValidNumber()) {
+        return `Enter a valid ${selectedCountry.name} phone number.`;
+      }
+      return "";
+    }
+
+    function currentPhoneNumber(entry) {
+      return entry.input.value ? entry.instance.getNumber() : "";
+    }
+
+    function phoneMaxLength(entry) {
+      const country = entry.instance.getSelectedCountry();
+      if (country.iso2 === "in") return 10;
+
+      const utils = window.intlTelInput.utils;
+      let maximum = 0;
+      for (let length = 1; length <= 25; length += 1) {
+        const error = utils.getValidationError("9".repeat(length), country.iso2);
+        if (error === "TOO_LONG" || error === "INVALID_LENGTH") break;
+        maximum = length;
+      }
+      const example = utils.getExampleNumber(country.iso2, "MOBILE", "NATIONAL") || "";
+      return Math.max(maximum, example.replace(/\D/g, "").length) || 15;
+    }
+
+    function updatePhoneValidation(showErrors = false) {
+      const messages = phoneFieldState.map(phoneValidationMessage);
+      const mobileNumber = currentPhoneNumber(phoneFieldState[0]);
+      const emergencyNumber = currentPhoneNumber(phoneFieldState[1]);
+      if (mobileNumber && emergencyNumber && mobileNumber === emergencyNumber) {
+        messages[1] = "Emergency contact must be different from your mobile number.";
+      }
+
+      phoneFieldState.forEach((entry, index) => {
+        const message = messages[index];
+        const valid = !message;
+        entry.country.value = entry.instance.getSelectedCountry().iso2.toUpperCase();
+        entry.input.setCustomValidity(message);
+        entry.input.setAttribute("aria-invalid", valid ? "false" : "true");
+        entry.error.classList.toggle("valid", valid && Boolean(entry.input.value));
+        entry.error.textContent = message
+          ? ((showErrors || entry.touched) ? message : "")
+          : (entry.input.value ? "✓ Valid phone number." : "");
+      });
+
+      return messages.every(message => !message);
+    }
+
+    function showPhoneErrorAndFocus() {
+      updatePhoneValidation(true);
+      const invalid = phoneFieldState.find(entry => !entry.input.validity.valid);
+      if (invalid) {
+        showNotice(invalid.error.textContent || invalid.input.validationMessage, "error");
+        invalid.input.scrollIntoView({ behavior: "smooth", block: "center" });
+        invalid.input.focus({ preventScroll: true });
+      }
+    }
+
+    phoneFieldState.forEach(entry => {
+      const { input, instance } = entry;
+      input.maxLength = phoneMaxLength(entry);
+      input.addEventListener("keydown", event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
+        if (!/^\d$/.test(event.key)) event.preventDefault();
+        if (
+          /^\d$/.test(event.key) &&
+          input.selectionStart === input.selectionEnd &&
+          input.value.length >= input.maxLength
+        ) event.preventDefault();
+      });
+      input.addEventListener("paste", event => {
+        event.preventDefault();
+        const pastedText = (event.clipboardData || window.clipboardData).getData("text").trim();
+        let digits = pastedText.replace(/\D/g, "");
+        const selectedCountry = instance.getSelectedCountry();
+        const dialCode = selectedCountry.dialCode;
+        if (pastedText.startsWith("+") && digits.startsWith(dialCode)) {
+          digits = digits.slice(dialCode.length);
+        }
+        if (selectedCountry.iso2 === "in") {
+          digits = digits.replace(/^0+/, "");
+        }
+        if (digits.length > input.maxLength) {
+          entry.overflow = true;
+          entry.touched = true;
+          input.value = "";
+          updatePhoneValidation();
+          updateDateControls();
+          return;
+        }
+        entry.overflow = false;
+        input.value = digits.slice(0, input.maxLength);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      input.addEventListener("input", () => {
+        let digits = input.value.replace(/\D/g, "");
+        if (instance.getSelectedCountry().iso2 === "in") {
+          digits = digits.replace(/^0+/, "");
+        }
+        entry.overflow = digits.length > input.maxLength;
+        digits = digits.slice(0, input.maxLength);
+        if (digits !== input.value) input.value = digits;
+        entry.touched = true;
+        updatePhoneValidation();
+        updateDateControls();
+      });
+      input.addEventListener("blur", () => {
+        entry.touched = true;
+        updatePhoneValidation();
+      });
+      input.addEventListener("countrychange", () => {
+        input.maxLength = phoneMaxLength(entry);
+        if (input.value.length > input.maxLength) {
+          input.value = input.value.slice(0, input.maxLength);
+        }
+        entry.touched = true;
+        updatePhoneValidation();
+        updateDateControls();
+      });
+    });
+
+    function dateIso(date, endOfDay = false) {
+      return date;
+    }
+
+    function showDelivery(channel, delivery) {
+      const target = document.getElementById(`${channel}Demo`);
+      target.textContent = "";
+      if (delivery.mode === "demo" && delivery.demo_otp) {
+        target.textContent = "Demo OTP (delivery not configured): ";
+        const code = document.createElement("span");
+        code.className = "demo-code";
+        code.textContent = delivery.demo_otp;
+        target.appendChild(code);
+      } else if (delivery.message) {
+        target.textContent = delivery.message;
+      }
+    }
+
+    function startCountdown(channel) {
+      const button = document.getElementById(`resend${channel[0].toUpperCase()}${channel.slice(1)}Button`);
+      const label = document.getElementById(`${channel}Countdown`);
+      const sentAt = state.sentAt[channel] || Date.now();
+      clearInterval(button.timerId);
+      const tick = () => {
+        const elapsed = Math.floor((Date.now() - sentAt) / 1000);
+        const resendRemaining = Math.max(0, 30 - elapsed);
+        const expiryRemaining = Math.max(0, 300 - elapsed);
+        button.disabled = resendRemaining > 0;
+        if (expiryRemaining === 0) {
+          clearInterval(button.timerId);
+          label.textContent = "Code expired. Request a new code to continue.";
+          return;
+        }
+        const expiryMinutes = Math.floor(expiryRemaining / 60);
+        const expirySeconds = String(expiryRemaining % 60).padStart(2, "0");
+        label.textContent = resendRemaining
+          ? `Code expires in ${expiryMinutes}:${expirySeconds}. Resend in ${resendRemaining} seconds.`
+          : `Code expires in ${expiryMinutes}:${expirySeconds}. You can request a new code.`;
+      };
+      tick();
+      button.timerId = setInterval(tick, 1000);
+    }
+
+    function attachOtpInputs(containerId) {
+      const container = document.getElementById(containerId);
+      for (let index = 0; index < 6; index += 1) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.autocomplete = index === 0 ? "one-time-code" : "off";
+        input.maxLength = 1;
+        input.setAttribute("aria-label", `Digit ${index + 1} of 6`);
+        input.addEventListener("input", () => {
+          input.value = input.value.replace(/\D/g, "").slice(-1);
+          if (input.value && input.nextElementSibling) input.nextElementSibling.focus();
+        });
+        input.addEventListener("keydown", event => {
+          if (event.key === "Backspace" && !input.value && input.previousElementSibling) {
+            input.previousElementSibling.focus();
+          }
+          if (event.key === "ArrowLeft" && input.previousElementSibling) input.previousElementSibling.focus();
+          if (event.key === "ArrowRight" && input.nextElementSibling) input.nextElementSibling.focus();
+        });
+        input.addEventListener("paste", event => {
+          const pasted = (event.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+          if (!pasted) return;
+          event.preventDefault();
+          [...pasted].forEach((digit, digitIndex) => {
+            const box = container.children[digitIndex];
+            if (box) box.value = digit;
+          });
+          container.children[Math.min(pasted.length, 5)].focus();
+        });
+        container.appendChild(input);
+      }
+    }
+
+    function readOtp(containerId) {
+      return [...document.getElementById(containerId).querySelectorAll("input")].map(input => input.value).join("");
+    }
+
+    function shakeOtp(containerId) {
+      const container = document.getElementById(containerId);
+      container.classList.remove("shake");
+      void container.offsetWidth;
+      container.classList.add("shake");
+    }
+
+    async function verify(channel) {
+      clearNotice();
+      const containerId = `${channel}Otp`;
+      const code = readOtp(containerId);
+      if (!/^\d{6}$/.test(code)) {
+        showNotice("Enter all six digits of the verification code.", "error");
+        shakeOtp(containerId);
+        return false;
+      }
+      const button = document.getElementById(`verify${channel[0].toUpperCase()}${channel.slice(1)}Button`);
+      button.disabled = true;
       try {
-        const res = await fetch(`${API_BASE}/api/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const response = await api("/api/otp/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            name,
-            phone: emergencyPhone || '0000000000',
-            nationality,
-            itinerary,
-            emergency_contact_name: emergencyName,
-            emergency_contact_phone: emergencyPhone,
-            trip_start: new Date(arrival).toISOString(),
-            trip_end: new Date(departure).toISOString(),
+            session_id: state.sessionId,
+            channel,
+            target: channel === "phone" ? state.phone : state.email,
+            code
           })
         });
-
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.detail || 'Registration failed');
-        }
-
-        const data = await res.json();
-
-        document.getElementById('previewName').innerText = data.name;
-        document.getElementById('previewNationality').innerText = data.nationality || '-';
-        document.getElementById('previewTrip').innerText = data.itinerary || '-';
-        document.getElementById('previewEmergency').innerText = emergencyName + ' (' + emergencyPhone + ')';
-        document.getElementById('previewValidity').innerText = arrival + ' → ' + departure;
-        document.getElementById('previewTxn').innerText = data.id;
-        document.getElementById('previewScore').innerText = 'Tracked live via geofence + anomaly checks';
-        document.getElementById('previewQR').src = 'data:image/png;base64,' + data.qr_code_base64;
-        document.getElementById('idCard').style.display = 'block';
-
-        // Store only the ID + token locally so other pages (SOS, map check-in)
-        // in this demo can act as this tourist. This is session convenience,
-        // not the source of truth — the backend DB is.
-        localStorage.setItem('currentTouristId', data.id);
-        localStorage.setItem('currentTouristToken', data.token);
-
-        if (window.toaster) toaster.show('Tourist ID issued: ' + data.id, 'success');
-      } catch (err) {
-        if (window.toaster) toaster.show('Error: ' + err.message, 'error');
-        else alert('Error: ' + err.message);
+        const data = await response.json();
+        showNotice(data.message || `${channel} verified.`, "success");
+        return true;
+      } catch (error) {
+        showNotice(error.message, "error");
+        shakeOtp(containerId);
+        return false;
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerText = 'Submit Application';
+        button.disabled = false;
+      }
+    }
+
+    async function resend(channel) {
+      const button = document.getElementById(`resend${channel[0].toUpperCase()}${channel.slice(1)}Button`);
+      button.disabled = true;
+      try {
+        const response = await api("/api/otp/resend", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: state.sessionId,
+            channel,
+            target: channel === "phone" ? state.phone : state.email,
+            name: document.getElementById("fullName").value.trim()
+          })
+        });
+        const data = await response.json();
+        showDelivery(channel, data.delivery);
+        state.sentAt[channel] = Date.now();
+        startCountdown(channel);
+        showNotice(data.delivery.message || "A new code was requested.", "success");
+      } catch (error) {
+        showNotice(error.message, "error");
+        button.disabled = false;
+      }
+    }
+
+    async function loadRules() {
+      const response = await api(`/api/application-report/${encodeURIComponent(state.tourist.id)}`, {
+        headers: { Authorization: `Bearer ${state.token}` }
+      });
+      const report = await response.json();
+      document.getElementById("reportReference").textContent = `Reference: ${report.reference}`;
+      document.getElementById("reportMode").textContent = `Rules source: ${report.generation_mode}`;
+      const list = document.getElementById("rulesList");
+      list.replaceChildren();
+      report.rules.forEach(rule => {
+        const item = document.createElement("li");
+        const title = document.createElement("strong");
+        title.textContent = rule.title;
+        item.append(title, document.createTextNode(` — ${rule.body}`));
+        list.appendChild(item);
+      });
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!updatePhoneValidation(true)) {
+        showPhoneErrorAndFocus();
+        return;
+      }
+      if (!form.reportValidity()) return;
+      const values = formValues();
+      const dobValid = validateDob(true);
+      const arrivalValid = validateArrival(true);
+      const departureValid = validateDeparture(true);
+      if (!dobValid || !arrivalValid || !departureValid) {
+        showNotice("Correct the highlighted Date fields before continuing.", "error");
+        return;
+      }
+      const button = document.getElementById("startButton");
+      button.disabled = true;
+      button.textContent = "Sending verification codes…";
+      try {
+        const response = await api("/api/otp/initiate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: values.name.trim(),
+            phone: currentPhoneNumber(phoneFieldState[0]),
+            country_iso: countryIsoInput.value,
+            email: values.email.trim(),
+            nationality: values.nationality.trim(),
+            id_type: values.id_type,
+            id_number: values.id_number.trim()
+          })
+        });
+        const data = await response.json();
+        state.sessionId = data.session_id;
+        state.phone = data.normalized_phone;
+        state.email = data.normalized_email;
+        state.sentAt = { phone: Date.now(), email: Date.now() };
+        state.emailDelivery = data.delivery.email;
+        document.getElementById("phoneTarget").textContent = state.phone;
+        document.getElementById("emailTarget").textContent = state.email;
+        showDelivery("phone", data.delivery.phone);
+        setStep(1);
+        startCountdown("phone");
+      } catch (error) {
+        showNotice(error.message, "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Continue to verification";
       }
     });
-  </script>
-  <script src="js/app.js"></script>
 
+    document.getElementById("verifyPhoneButton").addEventListener("click", async () => {
+      if (await verify("phone")) {
+        showDelivery("email", state.emailDelivery || {});
+        setStep(2);
+        startCountdown("email");
+      }
+    });
+
+    document.getElementById("verifyEmailButton").addEventListener("click", async () => {
+      if (!await verify("email")) return;
+      const values = formValues();
+      const button = document.getElementById("verifyEmailButton");
+      button.disabled = true;
+      try {
+        const response = await api("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: values.name.trim(),
+            phone: state.phone,
+            country_iso: countryIsoInput.value,
+            email: state.email,
+            dob: values.dob,
+            nationality: values.nationality.trim(),
+            id_type: values.id_type,
+            id_number: values.id_number.trim(),
+            accommodation: values.accommodation.trim(),
+            itinerary: values.itinerary.trim(),
+            emergency_contact_name: values.emergency_contact_name.trim(),
+            emergency_contact_phone: currentPhoneNumber(phoneFieldState[1]),
+            emergency_country_iso: emergencyCountryIsoInput.value,
+            trip_start: dateIso(values.trip_start),
+            trip_end: dateIso(values.trip_end, true),
+            otp_session_id: state.sessionId
+          })
+        });
+        state.tourist = await response.json();
+        state.token = state.tourist.token;
+        localStorage.setItem("currentTouristId", state.tourist.id);
+        localStorage.setItem("touristToken", state.token);
+        localStorage.setItem("touristId", JSON.stringify({
+          id: state.tourist.id,
+          name: state.tourist.name,
+          phone: state.tourist.phone,
+          email: state.tourist.email,
+          trip: `${values.trip_start} to ${values.trip_end}`,
+          itinerary: values.itinerary,
+          emergency: state.tourist.emergency_contact_phone
+            || values.emergency_contact_phone,
+          score: 85
+        }));
+        document.getElementById("resultName").textContent = state.tourist.name;
+        document.getElementById("resultId").textContent = state.tourist.id;
+        document.getElementById("resultValidity").textContent =
+          `${values.trip_start} to ${values.trip_end}`;
+        document.getElementById("resultMode").textContent = state.tourist.onchain_tx_hash
+          ? "Blockchain: ON"
+          : "Signed ID: fallback";
+        document.getElementById("resultQr").src = `data:image/png;base64,${state.tourist.qr_code_base64}`;
+        setStep(3);
+        try {
+          await loadRules();
+          showNotice("Phone and email verified. Your demo Digital ID is active for the selected trip dates.", "success");
+        } catch (reportError) {
+          showNotice(
+            `Your ID was issued, but the rules preview could not load. You can still try the PDF download. ${reportError.message}`,
+            "warning"
+          );
+        }
+      } catch (error) {
+        showNotice(error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("resendPhoneButton").addEventListener("click", () => resend("phone"));
+    document.getElementById("resendEmailButton").addEventListener("click", () => resend("email"));
+
+    document.getElementById("downloadPdfButton").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "Preparing PDF…";
+      try {
+        const response = await api(`/api/application-pdf/${encodeURIComponent(state.tourist.id)}`, {
+          headers: { Authorization: `Bearer ${state.token}` }
+        });
+        const blob = await response.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = `Tourist-Safety-Rules-${state.tourist.id.slice(0, 8)}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(objectUrl);
+        showNotice("PDF downloaded. This is a PWP prototype document, not a government-issued ID.", "success");
+      } catch (error) {
+        showNotice(error.message, "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Download signed & stamped PDF";
+      }
+    });
+
+    attachOtpInputs("phoneOtp");
+    attachOtpInputs("emailOtp");
+
+    const today = new Date().toISOString().slice(0, 10);
+    const dobInput = document.getElementById("dob");
+    const arrivalInput = document.getElementById("arrivalDate");
+    const departureInput = document.getElementById("departureDate");
+    const dobError = document.getElementById("dobError");
+    const arrivalError = document.getElementById("arrivalDateError");
+    const departureError = document.getElementById("departureDateError");
+    const startButton = document.getElementById("startButton");
+
+    function toLocalIso(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function todayLocal() {
+      return toLocalIso(new Date());
+    }
+
+    function parseStrictDate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+      const [year, month, day] = value.split("-").map(Number);
+      if (year < 1 || year > 9999) return null;
+      const date = new Date(year, month - 1, day);
+      if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+      ) return null;
+      return date;
+    }
+
+    function addDaysIso(iso, days) {
+      const date = parseStrictDate(iso);
+      if (!date) return iso;
+      date.setDate(date.getDate() + days);
+      return toLocalIso(date);
+    }
+
+    function setDateError(element, message) {
+      element.textContent = message || "";
+    }
+
+    const todayIso = todayLocal();
+    const arrivalMax = addDaysIso(todayIso, 365 * 2);
+    dobInput.min = "1900-01-01";
+    dobInput.max = todayIso;
+    arrivalInput.min = todayIso;
+    arrivalInput.max = arrivalMax;
+
+    function validateDob(showError = true) {
+      const value = dobInput.value;
+      let message = "";
+      if (!value && dobInput.validity && dobInput.validity.badInput) {
+        message = "Enter a real Date of Birth with a 4-digit year.";
+      } else if (!value) {
+        message = "Date of Birth is required.";
+      } else if (!parseStrictDate(value)) {
+        message = "Please use a 4-digit year and enter a real date.";
+      } else if (value < "1900-01-01") {
+        message = "Date of Birth cannot be before 1900-01-01.";
+      } else if (value > todayIso) {
+        message = "Date of Birth cannot be in the future.";
+      } else if (value === todayIso) {
+        message = "Age must be greater than 0.";
+      }
+      if (showError) setDateError(dobError, message);
+      return !message;
+    }
+
+    function validateArrival(showError = true) {
+      const value = arrivalInput.value;
+      let message = "";
+      if (!value && arrivalInput.validity && arrivalInput.validity.badInput) {
+        message = "Enter a real Arrival date with a 4-digit year.";
+      } else if (!value) {
+        message = "Arrival date is required.";
+      } else if (!parseStrictDate(value)) {
+        message = "Please use a 4-digit year and enter a real Arrival date.";
+      } else if (value < todayIso) {
+        message = "Arrival date cannot be in the past.";
+      } else if (value > arrivalMax) {
+        message = "Arrival date cannot be more than 2 years from today.";
+      }
+      if (showError) setDateError(arrivalError, message);
+      return !message;
+    }
+
+    function validateDeparture(showError = true) {
+      const arrival = arrivalInput.value;
+      const departure = departureInput.value;
+      let message = "";
+      if (!departure && departureInput.validity && departureInput.validity.badInput) {
+        message = "Enter a real Departure date with a 4-digit year.";
+      } else if (!departure) {
+        message = "Departure date is required.";
+      } else if (!parseStrictDate(departure)) {
+        message = "Please use a 4-digit year and enter a real Departure date.";
+      } else if (!parseStrictDate(arrival)) {
+        message = "Please select a valid Arrival date first.";
+      } else if (departure < arrival) {
+        message = "Departure date cannot be before Arrival date.";
+      } else if (departure > addDaysIso(arrival, 365)) {
+        message = "Trip length cannot exceed 1 year.";
+      }
+      if (showError) setDateError(departureError, message);
+      return !message;
+    }
+
+    function updateDateControls() {
+      const dobValid = validateDob(false);
+      const arrivalValid = validateArrival(false);
+      const departureValid = validateDeparture(false);
+      const phonesValid = updatePhoneValidation();
+
+      if (parseStrictDate(arrivalInput.value)) {
+        departureInput.min = arrivalInput.value;
+        departureInput.max = addDaysIso(arrivalInput.value, 365);
+      } else {
+        departureInput.min = todayIso;
+        departureInput.max = addDaysIso(todayIso, 365);
+      }
+
+      startButton.disabled = !(dobValid && arrivalValid && departureValid && phonesValid);
+      if (startButton.disabled) {
+        startButton.setAttribute("aria-disabled", "true");
+      } else {
+        startButton.removeAttribute("aria-disabled");
+      }
+    }
+
+    function guardFourDigitYear(input, errorElement) {
+      input.addEventListener("input", () => {
+        const value = input.value;
+        if (input.validity && input.validity.badInput) {
+          input.value = "";
+          setDateError(errorElement, "Please use a 4-digit year.");
+          updateDateControls();
+          return;
+        }
+        if (value) {
+          const year = value.split("-")[0];
+          if (year.length > 4 || (year && Number(year) > 9999)) {
+            input.value = "";
+            setDateError(errorElement, "Please use a 4-digit year.");
+          }
+        }
+        updateDateControls();
+      });
+    }
+
+    guardFourDigitYear(dobInput, dobError);
+    guardFourDigitYear(arrivalInput, arrivalError);
+    guardFourDigitYear(departureInput, departureError);
+
+    dobInput.addEventListener("change", () => {
+      validateDob(true);
+      updateDateControls();
+    });
+    arrivalInput.addEventListener("change", () => {
+      validateArrival(true);
+      if (departureInput.value && parseStrictDate(departureInput.value) && departureInput.value < arrivalInput.value) {
+        departureInput.value = "";
+        setDateError(departureError, "Departure date was cleared because it was before Arrival date.");
+      }
+      updateDateControls();
+    });
+    departureInput.addEventListener("change", () => {
+      validateDeparture(true);
+      updateDateControls();
+    });
+
+    updateDateControls();
+
+  </script>
 </body>
 
 </html>

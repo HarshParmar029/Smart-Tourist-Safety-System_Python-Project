@@ -85,6 +85,34 @@
       <ul id="alertsList" class="list-group"></ul>
     </div>
 
+    <div class="content-card">
+      <h4 class="mb-3">Scenario Simulator</h4>
+      <p class="small text-muted">
+        Demo only: each action creates visible police-dashboard evidence. It does not claim real SMS, police dispatch or hardware delivery.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-light demo-btn" data-scenario="silent">Lost/dead phone</button>
+        <button class="btn btn-outline-light demo-btn" data-scenario="danger-zone">Danger zone</button>
+        <button class="btn btn-outline-light demo-btn" data-scenario="low-battery">Low battery</button>
+        <button class="btn btn-outline-light demo-btn" data-scenario="offline-sos">Offline SOS</button>
+        <button class="btn btn-outline-light demo-btn" data-scenario="iot-sos">IoT/SOS band</button>
+        <button class="btn btn-outline-light demo-btn" data-scenario="family-tracking">Family tracking</button>
+        <button class="btn btn-outline-light demo-btn" data-scenario="ai-anomaly">AI anomaly</button>
+        <button class="btn btn-outline-light demo-btn" data-scenario="fake-duplicate">Duplicate check</button>
+      </div>
+      <div id="demoResult" class="alert mt-3 mb-0 d-none"></div>
+    </div>
+
+    <div class="content-card">
+      <h4 class="mb-3">Incident Lifecycle</h4>
+      <div class="table-responsive">
+        <table class="table-glass">
+          <thead><tr><th>ID</th><th>Category</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="incidentTable"></tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 
   <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
@@ -164,6 +192,14 @@
       heatLayer = L.heatLayer([], { radius: 30, blur: 20 }).addTo(map);
     }
 
+    function formatTimestamp(value) {
+      if (!value) return '-';
+      const text = String(value);
+      const iso = /(?:Z|[+-]\d{2}:\d{2})$/.test(text) ? text : `${text}Z`;
+      const date = new Date(iso);
+      return Number.isNaN(date.getTime()) ? '-' : date.toLocaleTimeString();
+    }
+
     function renderSnapshot(snapshot) {
       const { alerts, live_locations } = snapshot;
 
@@ -176,7 +212,7 @@
           <tr>
             <td class="fw-bold text-dark">${l.name}</td>
             <td>${l.lat.toFixed(5)}, ${l.lng.toFixed(5)}</td>
-            <td class="text-muted small">${new Date(l.recorded_at + 'Z').toLocaleTimeString()}</td>
+            <td class="text-muted small">${formatTimestamp(l.recorded_at)}</td>
           </tr>
         `).join('');
       }
@@ -205,7 +241,7 @@
               <span class="text-muted small">— ${a.tourist_name}</span>
             </div>
             <div class="text-end">
-              <small class="text-muted d-block">${new Date(a.created_at + 'Z').toLocaleTimeString()}</small>
+              <small class="text-muted d-block">${formatTimestamp(a.created_at)}</small>
               <button class="btn btn-sm btn-outline-success mt-1" onclick="resolveAlert(${a.id})">Resolve</button>
             </div>
           </li>
@@ -275,6 +311,74 @@
       loadSnapshotOnce();
       pollTimer = setInterval(loadSnapshotOnce, 10000);
     }
+
+    async function runScenario(scenario) {
+      const result = document.getElementById('demoResult');
+      result.classList.remove('d-none');
+      result.textContent = 'Creating demo scenario…';
+      try {
+        const response = await fetch(`${API_BASE}/api/demo/scenario`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeaders() },
+          body: JSON.stringify({ scenario, lat: 17.385, lng: 78.4867 })
+        });
+        const data = await response.json();
+        result.textContent = response.ok
+          ? `${data.scenario}: ${data.message}${data.tracking_link ? ` Tracking demo: ${data.tracking_link}` : ''}`
+          : (data.detail || 'Scenario failed');
+        await loadIncidents();
+        await loadSnapshotOnce();
+      } catch (error) {
+        result.textContent = 'Scenario request failed: ' + error.message;
+      }
+    }
+
+    async function loadIncidents() {
+      try {
+        const response = await fetch(`${API_BASE}/api/reports?limit=30`, { headers: authHeaders() });
+        if (!response.ok) return;
+        const incidents = await response.json();
+        const table = document.getElementById('incidentTable');
+        if (!incidents.length) {
+          table.innerHTML = "<tr><td colspan='5' class='text-center text-muted'>No incidents yet.</td></tr>";
+          return;
+        }
+        table.innerHTML = incidents.map(item => `
+          <tr>
+            <td>#${item.id}</td>
+            <td>${item.category || 'other'}</td>
+            <td>${item.description || '-'}</td>
+            <td><span class="status-pill status-progress">${item.status || 'Reported'}</span></td>
+            <td>
+              <select class="form-select form-select-sm incident-status" data-id="${item.id}">
+                ${['Reported','Acknowledged','Unit dispatched','Resolved'].map(status =>
+                  `<option${status === (item.status || 'Reported') ? ' selected' : ''}>${status}</option>`
+                ).join('')}
+              </select>
+            </td>
+          </tr>
+        `).join('');
+        table.querySelectorAll('.incident-status').forEach(select => {
+          select.addEventListener('change', async () => {
+            await fetch(`${API_BASE}/api/reports/${select.dataset.id}/status?status=${encodeURIComponent(select.value)}`, {
+              method: 'PATCH',
+              headers: authHeaders()
+            });
+            await loadIncidents();
+          });
+        });
+      } catch (_) {}
+    }
+
+    document.querySelectorAll('.demo-btn').forEach(button => {
+      button.addEventListener('click', () => runScenario(button.dataset.scenario));
+    });
+
+    const originalShowDashboard = showDashboard;
+    showDashboard = function () {
+      originalShowDashboard();
+      loadIncidents();
+    };
 
     if (officerToken) {
       showDashboard();

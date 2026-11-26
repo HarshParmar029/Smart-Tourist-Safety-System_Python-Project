@@ -8,7 +8,7 @@ Feature order matters - it has to match training exactly:
   [avg_speed_kmh, max_speed_kmh, gap_minutes, path_std_km, zone_entries_24h]
 """
 from math import radians, sin, cos, sqrt, atan2
-from datetime import datetime
+from datetime import datetime, timezone
 
 FEATURE_NAMES = [
     "avg_speed_kmh",
@@ -36,6 +36,16 @@ def build_features(points: list[dict], now: datetime, zone_entries_24h: int) -> 
     """
     if not points:
         return [0.0, 0.0, 0.0, 0.0, float(zone_entries_24h)]
+
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    normalized_points = []
+    for point in points:
+        recorded_at = point["recorded_at"]
+        if recorded_at.tzinfo is None:
+            recorded_at = recorded_at.replace(tzinfo=timezone.utc)
+        normalized_points.append({**point, "recorded_at": recorded_at})
+    points = normalized_points
 
     speeds = []
     for i in range(1, len(points)):

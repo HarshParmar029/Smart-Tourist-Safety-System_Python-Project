@@ -14,7 +14,7 @@ them.
 Meant to run periodically per active tourist (cron/scheduled job), or
 just get called after each location ping for now.
 """
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, HTTPException
 
@@ -46,11 +46,13 @@ def run_anomaly_check(tourist_id: str):
         ).fetchall()
 
         findings = []
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
 
         # Rule 1: inactivity — no ping for over the threshold
         if locations:
             last_seen = datetime.fromisoformat(locations[0]["recorded_at"])
+            if last_seen.tzinfo is None:
+                last_seen = last_seen.replace(tzinfo=timezone.utc)
             gap_min = (now - last_seen).total_seconds() / 60
             if gap_min > INACTIVITY_THRESHOLD_MIN:
                 findings.append(

@@ -21,6 +21,8 @@ Usage:
     python3 train_model.py
 """
 import random
+from pathlib import Path
+
 import joblib
 import numpy as np
 from sklearn.ensemble import IsolationForest
@@ -94,7 +96,8 @@ def main():
     )
     model.fit(X)
 
-    joblib.dump(model, "model.joblib")
+    model_path = Path(__file__).parent / "model.joblib"
+    joblib.dump(model, model_path)
 
     # quick sanity check against a few obvious cases, printed so it's
     # visible right after training instead of trusting it blindly

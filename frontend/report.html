@@ -73,7 +73,19 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'Submitting...';
 
-      const touristId = localStorage.getItem('currentTouristId') || null;
+      let touristId = localStorage.getItem('currentTouristId');
+      if (!touristId) {
+        try {
+          const activeResponse = await fetch(`${API_BASE}/api/demo/active-tourist`);
+          if (activeResponse.ok) {
+            const tourist = await activeResponse.json();
+            touristId = tourist.id;
+            localStorage.setItem('currentTouristId', touristId);
+          }
+        } catch (_error) {
+          touristId = null;
+        }
+      }
 
       const payload = {
         tourist_id: touristId,
@@ -89,6 +101,17 @@
         });
 
         if (!res.ok) throw new Error(`Server responded ${res.status}`);
+
+        const data = await res.json();
+        const reports = JSON.parse(localStorage.getItem("reports") || "[]");
+        reports.unshift({
+          loc,
+          issue,
+          status: "Reported",
+          reportId: data.id,
+          submittedAt: new Date().toISOString()
+        });
+        localStorage.setItem("reports", JSON.stringify(reports.slice(0, 50)));
 
         if (window.toaster) {
           window.toaster.show("Incident Reported Successfully", "success");

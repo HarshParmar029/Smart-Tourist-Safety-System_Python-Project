@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Safety Map | Neural Nexus</title>
+  <title>Safety Map | PWP</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
@@ -68,13 +68,21 @@
 
     let userMarker = null;
 
-    document.getElementById('btnCheckIn').addEventListener('click', () => {
-      const touristId = localStorage.getItem('currentTouristId');
+    document.getElementById('btnCheckIn').addEventListener('click', async () => {
+      let touristId = localStorage.getItem('currentTouristId');
       const resultEl = document.getElementById('checkInResult');
 
       if (!touristId) {
-        resultEl.innerText = 'No active Tourist ID — register on the ID page first.';
-        return;
+        try {
+          const res = await fetch(`${API_BASE}/api/demo/active-tourist`);
+          if (!res.ok) throw new Error('No active Tourist ID — register on the Registration page first.');
+          const tourist = await res.json();
+          touristId = tourist.id;
+          localStorage.setItem('currentTouristId', touristId);
+        } catch (error) {
+          resultEl.innerText = error.message;
+          return;
+        }
       }
       if (!navigator.geolocation) {
         resultEl.innerText = 'Geolocation not supported in this browser.';

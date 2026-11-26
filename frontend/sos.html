@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Emergency Services - Neural Nexus</title>
+  <title>Emergency Services | PWP</title>
   <!-- Bootstrap & Fonts -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -70,13 +70,30 @@
       else alert(msg);
     };
 
-    function getTouristId() {
-      const id = localStorage.getItem('currentTouristId');
-      if (!id) {
-        notify('No active Tourist ID found. Register on the ID page first.', 'error');
+    async function getTouristId() {
+      let id = localStorage.getItem('currentTouristId');
+      if (id) return id;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/demo/active-tourist`);
+        if (!res.ok) throw new Error('No active Tourist ID found. Register on the Registration page first.');
+        const tourist = await res.json();
+        id = tourist.id;
+        localStorage.setItem('currentTouristId', id);
+        localStorage.setItem('touristId', JSON.stringify({
+          id: tourist.id,
+          name: tourist.name,
+          phone: tourist.phone,
+          email: tourist.email,
+          trip: 'Active demo trip',
+          emergency: '',
+          score: 85
+        }));
+        return id;
+      } catch (error) {
+        notify(error.message, 'error');
         return null;
       }
-      return id;
     }
 
     // Real browser geolocation instead of a hardcoded coordinate.
@@ -95,7 +112,7 @@
     }
 
     async function sendSOS(service) {
-      const touristId = getTouristId();
+      const touristId = await getTouristId();
       if (!touristId) return;
 
       let coords;

@@ -14,7 +14,7 @@ import hmac
 import io
 import os
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import qrcode
 from jose import JWTError, jwt
@@ -33,7 +33,7 @@ def issue_token(tourist_id: str, trip_start: datetime, trip_end: datetime) -> st
         "typ": "tourist",
         "trip_start": trip_start.isoformat(),
         "trip_end": trip_end.isoformat(),
-        "iat": int(datetime.utcnow().timestamp()),
+        "iat": int(datetime.now(timezone.utc).timestamp()),
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
@@ -48,7 +48,9 @@ def verify_token(token: str) -> dict | None:
         return None  # e.g. someone trying to use an officer token as a tourist ID
 
     trip_end = datetime.fromisoformat(payload["trip_end"])
-    if datetime.utcnow() > trip_end:
+    if trip_end.tzinfo is None:
+        trip_end = trip_end.replace(tzinfo=timezone.utc)
+    if datetime.now(timezone.utc) > trip_end.astimezone(timezone.utc):
         return None  # ID is only valid for the trip duration
 
     return payload

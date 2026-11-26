@@ -47,11 +47,32 @@
   <script src="js/app.js"></script>
   <script>
     // Load Tourist ID
-    const touristId = JSON.parse(localStorage.getItem("touristId") || "{}");
+    let touristId = JSON.parse(localStorage.getItem("touristId") || "{}");
     const idBox = document.getElementById("myId");
 
-    if (touristId.name) {
-      idBox.innerHTML = `
+    async function loadDashboard() {
+      if (!touristId.id) {
+        try {
+          const response = await fetch(`${window.location.origin}/api/demo/active-tourist`);
+          if (response.ok) {
+            const tourist = await response.json();
+            touristId = {
+              id: tourist.id,
+              name: tourist.name,
+              trip: "Active demo trip",
+              emergency: "",
+              score: 85
+            };
+            localStorage.setItem("currentTouristId", tourist.id);
+            localStorage.setItem("touristId", JSON.stringify(touristId));
+          }
+        } catch (_error) {
+          // Keep the Generate ID fallback below.
+        }
+      }
+
+      if (touristId.name) {
+        idBox.innerHTML = `
         <div class="hero-card text-start p-4">
           <div class="d-flex justify-content-between align-items-center flex-wrap">
               <div>
@@ -67,42 +88,47 @@
               </div>
           </div>
         </div>`;
-    } else {
-      idBox.innerHTML = `
+      } else {
+        idBox.innerHTML = `
         <div class="alert alert-warning text-center p-4 rounded-3 border-0 shadow-sm" style="background: #fff3cd; color: #856404;">
             <p class="mb-2 fw-bold">No Digital ID Found.</p>
             <a href="form.html" class="btn btn-sm btn-warning fw-bold">Generate ID Now</a>
         </div>`;
+      }
+
+      renderReports();
     }
 
     // Load Reports
     const reports = JSON.parse(localStorage.getItem("reports") || "[]");
     const reportTable = document.getElementById("reportTable");
 
-    if (reports.length === 0) {
-      reportTable.innerHTML = "<tr><td colspan='3' class='text-center text-muted p-4'>You haven't submitted any reports.</td></tr>";
+    function renderReports() {
+      reportTable.innerHTML = "";
+      if (reports.length === 0) {
+        reportTable.innerHTML = "<tr><td colspan='3' class='text-center text-muted p-4'>You haven't submitted any reports.</td></tr>";
+        return;
+      }
+
+      reports.forEach(item => {
+        const normalizedStatus = String(item.status || "Reported").toLowerCase();
+        const cssClass = normalizedStatus === "resolved"
+          ? "status-safe"
+          : normalizedStatus === "acknowledged" || normalizedStatus === "unit dispatched"
+            ? "status-progress"
+            : "status-open";
+
+        const row = `
+        <tr>
+          <td><span class="fw-bold text-dark">${item.loc || "Not provided"}</span></td>
+          <td>${item.issue || "Other"}</td>
+          <td><span class="status-pill ${cssClass}">${item.status || "Reported"}</span></td>
+        </tr>`;
+        reportTable.innerHTML += row;
+      });
     }
 
-    const statusMap = {
-      pending: "status-pending",
-      done: "status-done",
-      progress: "status-progress"
-    };
-
-    reports.forEach(item => {
-      const pillClass = statusMap[item.status.toLowerCase()] || "status-pending";
-      // Ensure status class matches new CSS
-      const cssClass = item.status.toLowerCase() === 'done' ? 'status-safe' :
-        item.status.toLowerCase() === 'progress' ? 'status-progress' : 'status-open';
-
-      const row = `
-        <tr>
-          <td><span class="fw-bold text-dark">${item.loc}</span></td>
-          <td>${item.issue}</td>
-          <td><span class="status-pill ${cssClass}">${item.status}</span></td>
-        </tr>`;
-      reportTable.innerHTML += row;
-    });
+    loadDashboard();
   </script>
 </body>
 

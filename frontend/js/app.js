@@ -48,10 +48,22 @@ const toaster = {
     show: (message, type = 'info') => {
         toaster.init();
         const container = document.querySelector('.toast-container');
-        
+
+        const existing = [...container.querySelectorAll('.toast-message')]
+            .find((toast) => toast.dataset.message === message);
+        if (existing) {
+            existing.classList.add('show');
+            return;
+        }
+
+        while (container.querySelectorAll('.toast-message').length >= 3) {
+            container.querySelector('.toast-message')?.remove();
+        }
+
         // Create Toast Element
         const toast = document.createElement('div');
         toast.className = `toast-message ${type}`;
+        toast.dataset.message = message;
         
         // Icon based on type
         const icons = {
@@ -77,9 +89,10 @@ const toaster = {
         setTimeout(() => {
             toast.classList.remove('show');
             setTimeout(() => toast.remove(), 400); // Wait for transition
-        }, 12000); // 12 seconds
+        }, 5000);
     }
 };
+window.toaster = toaster;
 
 // Override native alert globally for instant upgrade
 window.alert = (msg) => toaster.show(msg, 'info');
@@ -91,24 +104,13 @@ window.alert = (msg) => toaster.show(msg, 'info');
 const translations = {
     en: {
         mainTitle: "Smart Tourist Safety System",
-        mainDesc: "A Smart Prototype by Neural Nexus for SIH 2025 (Problem ID: 25002).",
+        mainDesc: "PWP — Programming With Python. Built by Harsh Parmar, ICT Semester 3, Marwadi University.",
         howTitle: "How This Works",
-        footer: "Tourist Safety System 2025 | Neural Nexus",
+        footer: "PWP — Programming With Python • Built by Harsh Parmar, ICT Semester 3, Marwadi University",
         steps: [
             "Get a digital ID when you arrive in the locality.",
             "Check the map to see which areas are safe or risky.",
             "If something goes wrong, hit the SOS button to get help."
-        ]
-    },
-    hi: {
-        mainTitle: "स्मार्ट टूरिस्ट सुरक्षा प्रणाली",
-        mainDesc: "छात्र प्रोटोटाइप - हैदराबाद (SIH25002).",
-        howTitle: "यह कैसे काम करता है",
-        footer: "पर्यटक सुरक्षा प्रणाली 2025 | न्यूरल नेक्सस",
-        steps: [
-            "कतार में डिजिटल आईडी प्राप्त करें।",
-            "मानचित्र देखें कि कौन से क्षेत्र सुरक्षित या जोखिमपूर्ण हैं।",
-            "अगर कुछ गलत हो, तो मदद पाने के लिए SOS दबाएँ।"
         ]
     }
 };
@@ -145,4 +147,73 @@ function initTranslations() {
 // Initialization
 document.addEventListener('DOMContentLoaded', () => {
     initTranslations();
+});
+
+// PWA registration and offline SOS queue
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+}
+
+window.queueOfflineSos = function (payload) {
+    const queue = JSON.parse(localStorage.getItem("offline_sos_queue") || "[]");
+    queue.push({ ...payload, queuedAt: new Date().toISOString() });
+    localStorage.setItem("offline_sos_queue", JSON.stringify(queue));
+};
+
+async function flushOfflineSosQueue() {
+    if (!navigator.onLine) return;
+    const queue = JSON.parse(localStorage.getItem("offline_sos_queue") || "[]");
+    if (!queue.length) return;
+    const remaining = [];
+    for (const payload of queue) {
+        try {
+            const response = await fetch("/api/sos", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            if (!response.ok) remaining.push(payload);
+        } catch (_) {
+            remaining.push(payload);
+        }
+    }
+    localStorage.setItem("offline_sos_queue", JSON.stringify(remaining));
+}
+
+window.addEventListener("online", flushOfflineSosQueue);
+window.addEventListener("DOMContentLoaded", flushOfflineSosQueue);
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (!document.querySelector('link[rel="manifest"]')) {
+        const manifest = document.createElement("link");
+        manifest.rel = "manifest";
+        manifest.href = "/manifest.webmanifest";
+        document.head.appendChild(manifest);
+    }
+    if (!document.querySelector('link[rel="icon"]')) {
+        const icon = document.createElement("link");
+        icon.rel = "icon";
+        icon.type = "image/svg+xml";
+        icon.href = "/icons/icon.svg";
+        document.head.appendChild(icon);
+    }
+
+    if (!document.title.includes("PWP")) {
+        document.title = `${document.title} | PWP`;
+    }
+    const pwpFooterText =
+        "PWP — Programming With Python • Built by Harsh Parmar, ICT Semester 3, Marwadi University";
+    let footer = document.querySelector("footer");
+    if (!footer) {
+        footer = document.createElement("footer");
+        footer.className = "text-center py-4";
+        document.body.appendChild(footer);
+    }
+    footer.classList.add("pwp-footer");
+    footer.innerHTML =
+        '<p class="pwp-footer-text">' +
+        pwpFooterText +
+        "</p>";
 });

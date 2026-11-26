@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Digital Tourist ID | Neural Nexus</title>
+  <title>Digital Tourist ID | PWP</title>
   <!-- Bootstrap -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Font -->
@@ -32,10 +32,35 @@
 
   <script src="js/app.js"></script>
   <script>
-    const touristId = JSON.parse(localStorage.getItem("touristId") || "{}");
+    async function loadDigitalId() {
+      let touristId = JSON.parse(localStorage.getItem("touristId") || "{}");
 
-    if (touristId.name) {
-      document.getElementById("idCard").innerHTML = `
+      if (!touristId.id) {
+        try {
+          const response = await fetch(`${window.location.origin}/api/demo/active-tourist`);
+          if (response.ok) {
+            const tourist = await response.json();
+            touristId = {
+              id: tourist.id,
+              name: tourist.name,
+              trip: "Active demo trip",
+              emergency: "",
+              score: 85
+            };
+            localStorage.setItem("currentTouristId", tourist.id);
+            localStorage.setItem("touristId", JSON.stringify(touristId));
+          }
+        } catch (_error) {
+          // The no-ID message below remains the safest fallback.
+        }
+      }
+
+      if (touristId.name) {
+        const idCard = document.getElementById("idCard");
+        idCard.style.display = "block";
+        idCard.style.background = "transparent";
+        idCard.style.padding = "0";
+        idCard.innerHTML = `
       <div class="p-4 rounded-3 text-start position-relative overflow-hidden" style="background: linear-gradient(135deg, #153a5f, #0b2545); color: white; border: 1px solid rgba(255,255,255,0.2);">
         
         <div class="position-absolute top-0 end-0 opacity-10" style="font-size: 10rem; line-height: 0.8; transform: translate(20px, -20px);">🏛️</div>
@@ -66,7 +91,7 @@
 
         <div class="d-flex justify-content-between align-items-center">
             <div class="badge rounded-pill bg-success bg-opacity-25 border border-success border-opacity-25 px-3 py-2">
-                ✅ Blockchain Verified
+                ✅ Signed Digital ID
             </div>
             <div class="text-end">
                 <small class="d-block text-white-50">Safety Score</small>
@@ -78,16 +103,19 @@
       <div class="mt-4">
           <button class="btn btn-outline-dark w-100" onclick="window.print()">Print / Download ID</button>
       </div>`;
-    }
-    else {
-      document.getElementById("idCard").innerHTML = `
+      }
+      else {
+        document.getElementById("idCard").innerHTML = `
       <div class="alert alert-warning border-0 shadow-sm" style="background: #fff3cd; color: #856404;">
         <strong>No Active ID Detected.</strong><br>
         Please generate your Digital ID via the application form.
       </div>
       <a href="form.html" class="btn btn-primary mt-3 w-100">Go to Registration</a>
       `;
+      }
     }
+
+    loadDigitalId();
   </script>
 
 </body>

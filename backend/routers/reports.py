@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from database import get_conn
 from deps import get_current_officer
@@ -38,3 +38,18 @@ def list_reports(status: str | None = None, limit: int = 50):
     with get_conn() as conn:
         rows = conn.execute(query, params).fetchall()
     return [dict(r) for r in rows]
+
+
+@router.patch("/{report_id}/status", dependencies=[Depends(get_current_officer)])
+def update_report_status(report_id: int, status: str):
+    allowed = {"Reported", "Acknowledged", "Unit dispatched", "Resolved"}
+    if status not in allowed:
+        raise HTTPException(400, "Status must be Reported, Acknowledged, Unit dispatched, or Resolved")
+    with get_conn() as conn:
+        cursor = conn.execute(
+            "UPDATE incident_reports SET status = ? WHERE id = ?",
+            (status, report_id),
+        )
+        if cursor.rowcount != 1:
+            raise HTTPException(404, "Incident report not found")
+    return {"id": report_id, "status": status}
