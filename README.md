@@ -590,8 +590,6 @@ Viva and judge preparation: [JUDGE_QA.md](JUDGE_QA.md), [VIVA_GUIDE.md](VIVA_GUI
 | **Developer and Project Lead** | **Harsh Parmar** | B.Tech ICT, Semester 3, Marwadi University. Design, backend, AI model, frontend, security, testing and documentation. [GitHub](https://github.com/HarshParmar029) |
 | **Team Partner** | **Kakshil Adeshara** | B.Tech ICT, Semester 3, Marwadi University |
 
-**Base repository:** this project started from the open-source repository [syednzaheer/Tourist-Safety](https://github.com/syednzaheer/Tourist-Safety) and was substantially extended. Additions in this version include the dual OTP system, strict validators (Verhoeff Aadhaar, phone, email), Rules and Regulations PDF, demo scenario simulator, PWA and offline support, police dashboard improvements and the automated test suite.
-
 **Libraries and assets:** FastAPI, scikit-learn, ReportLab, Leaflet, Bootstrap and intl-tel-input (MIT).
 
 ---
